@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SafeHMARL combines graph allocation, multi-agent reinforcement learning, and safety filtering in a hierarchical framework for cooperative spacecraft inspection.">
+  <meta property="og:title" content="SafeHMARL | Safe Hierarchical Multi-Agent Reinforcement Learning for Multi-Spacecraft Close-Proximity Inspection">
+  <meta property="og:description" content="Viewpoint assignment, progress feedback and SE(3)-QPPO control for three spacecraft inspecting Lunar Gateway.">
+  <meta property="og:url" content="https://markjh2001.github.io/SafeHMARL/">
+  <meta property="og:image" content="https://markjh2001.github.io/SafeHMARL/static/images/safehmarl_demo_poster_tight.jpg">
+  <link rel="canonical" href="https://markjh2001.github.io/SafeHMARL/">
+  <title>SafeHMARL | Safe Hierarchical Multi-Agent Reinforcement Learning for Multi-Spacecraft Close-Proximity Inspection</title>
+  <link rel="preload" href="static/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/css/index.css?v=51196e5e94">
+  <script src="static/js/index.js?v=8fac955cd1" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="page-nav" aria-label="Project navigation">
+    <a class="project-mark" href="#main">SafeHMARL</a>
+    <div><a href="#method">Method</a><a href="#inspection">Inspection</a><a href="#results">Results</a></div>
+  </nav>
+
+  <main id="main">
+    <header class="paper-header">
+      <p class="method-name">SafeHMARL</p>
+      <h1>Safe Hierarchical <span>Multi-Agent</span> Reinforcement Learning<br class="title-break"> for <span>Multi-Spacecraft</span> <span>Close-Proximity</span> Inspection</h1>
+      <p class="authors">
+        <a href="mailto:hjh-2001@sjtu.edu.cn">Junhao Hou<sup>1</sup></a><span>,</span>
+        <a href="mailto:sjtuzzyfromqb@sjtu.edu.cn">Zeyang Zhao<sup>1</sup></a><span>,</span>
+        <a href="mailto:qijl@microsate.com">Jinling Qi<sup>2</sup></a><span>,</span>
+        <a href="mailto:qiangshen@sjtu.edu.cn">Qiang Shen<sup>1,*</sup></a>
+      </p>
+      <p class="affiliation"><sup>1</sup> Shanghai Jiao Tong University, Shanghai 200240, China</p>
+      <p class="affiliation"><sup>2</sup> Innovation Academy for Microsatellites of Chinese Academy of Sciences, Shanghai 201203, China</p>
+      <p class="corresponding"><sup>*</sup> Corresponding author</p>
+      <div class="resource-buttons">
+        <a href="https://github.com/MarkJH2001/SafeHMARL" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 20"/></svg>Code</a>
+        <a href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>Video</a>
+        <a href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8m-4-4v4"/><path d="m10 8 5 2.5-5 2.5z"/></svg>Demo</a>
+        <a href="#results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h17M8 15v-4m5 4V7m5 8v-6"/></svg>Results</a>
+        <a href="#citation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v7H6c0 4 2 6 4 6M14 5h6v7h-4c0 4 2 6 4 6"/></svg>BibTeX</a>
+      </div>
+    </header>
+
+    <figure class="overview wide" id="video">
+      <video controls playsinline preload="metadata" width="3840" height="2160" aria-labelledby="overview-title" poster="static/images/safehmarl_overview.png?v=fe07a2e329">
+        <source src="static/videos/safehmarl_overview_4k.mp4?v=cc6431703b" type="video/mp4">
+        <a href="static/videos/safehmarl_overview_4k.mp4?v=cc6431703b">Watch the SafeHMARL overview.</a>
+      </video>
+    </figure>
+
+    <section class="abstract-band" id="abstract">
+      <div class="reading-width">
+        <h2>Abstract</h2>
+        <p>In close-proximity inspection of a space station, each spacecraft should reach its assigned viewpoint and aim its sensor at the corresponding surface point while maintaining clearance from the station and other spacecraft. Reassigning a spacecraft as it aligns its sensor can interrupt an approach close to completion. To coordinate assignment and maneuver execution, a hierarchical learning framework is developed. First, a graph neural network predicts the remaining inspection time for each complete assignment. Progress feedback retains productive assignments and releases stalled ones. Second, a shared policy trained by proximal policy optimization (PPO) uses body-frame quotient observations to generate nominal maneuver commands, with sensor pointing guidance near the viewpoint. Finally, a joint safety filter solves a quadratic program to adjust the spacecraft commands together under clearance, velocity, and actuator constraints. In simulations around the Lunar Gateway station, graph-based allocation acquires intermediate observations earlier with fewer unfinished reassignments and lower control effort, and progress feedback increases the safe completion rate. The shared policy shortens mission duration and reduces total velocity increment relative to the multi-agent and independent PPO baselines. In the collision-avoidance trials, the joint filter maintains inter-spacecraft separation and prevents contact with the station.</p>
+      </div>
+    </section>
+
+    <section class="teaser wide" id="demo" aria-label="Spacecraft inspection demonstration">
+      <video id="teaser-video" controls muted loop playsinline preload="none" poster="static/images/safehmarl_demo_poster_tight.jpg" width="1920" height="1350" aria-label="MuJoCo replay of three inspector spacecraft completing eight observations around Lunar Gateway.">
+        <source src="static/videos/safehmarl_demo_web_tight.mp4" type="video/mp4">
+        <a href="static/videos/safehmarl_demo_web_tight.mp4">Watch the inspection demonstration.</a>
+      </video>
+      <p class="video-key">Lunar Gateway <i aria-hidden="true"></i> Three inspectors <i aria-hidden="true"></i> Eight observations</p>
+      <p class="teaser-statement">When should a spacecraft keep its assignment?</p>
+      <p class="teaser-description">SafeHMARL retains the assignment as the spacecraft approaches its viewpoint and aligns its sensor. After three consecutive decisions without progress, another spacecraft can take over.</p>
+    </section>
+
+    <section class="paper-section wide" id="method">
+      <div class="section-intro reading-width">
+        <h2>Viewpoint Assignment and Progress Feedback</h2>
+        <p>Two short approaches can delay each other if the spacecraft must slow down to maintain separation. The graph neural network predicts the time remaining until the last observation for each feasible assignment of spacecraft to viewpoints.</p>
+      </div>
+      <figure class="paper-figure assignment">
+          <a href="static/images/assignment.webp" target="_blank" rel="noopener"><img src="static/images/assignment.webp" alt="A shared graph encoder scores two candidate assignments that retain the same inspector–target pair." width="2390" height="1125" loading="lazy"></a>
+          <figcaption>At each decision, the allocator combines the predicted time to finish inspection with the approach cost of newly assigned viewpoints. Teal entries mark the assignment retained in both candidates.</figcaption>
+        </figure>
+      <section class="control-framework" id="framework" aria-labelledby="framework-heading">
+        <div class="section-intro reading-width">
+          <h2 id="framework-heading">Spacecraft Pose Control</h2>
+          <p>Each inspector expresses the approach direction and the sensor pointing error in its own body frame. The shared SE(3)-QPPO policy maps this geometry directly to acceleration and torque commands.</p>
+        </div>
+        <figure class="paper-figure control">
+          <a href="static/images/control.webp" target="_blank" rel="noopener"><img src="static/images/control.webp" alt="SE(3)-QPPO deployment with pointing guidance and a joint safety filter, above the centralized training loop." width="2390" height="1060" loading="lazy"></a>
+          <figcaption>Pointing guidance helps align the sensor near the viewpoint. The joint filter adjusts all three spacecraft commands to maintain separation and station clearance within motion and actuator limits.</figcaption>
+        </figure>
+      </section>
+    </section>
+
+    <section class="paper-section inspection-section" id="inspection">
+      <div class="wide">
+        <div class="section-intro reading-width">
+          <h2>Cooperative Inspection around Gateway</h2>
+          <p>Each spacecraft must enter the viewing region and point its sensor at the assigned surface point while keeping its speed and angular rate below the observation limits.</p>
+        </div>
+        <div class="scene-viewer" id="inspection-carousel" role="region" aria-roledescription="carousel" aria-label="Inspection sequence">
+          <figure class="scene-figure">
+            <div class="scene-viewport" id="scene-viewport">
+              <div class="scene-track" id="scene-track">
+                <div class="scene-slide is-active" role="group" aria-roledescription="slide" aria-label="1 of 4: Initial allocation">
+                  <img src="static/images/scenes/initial.webp" alt="Three inspectors near Gateway before any of the eight observations have been accepted." width="2016" height="1134" loading="lazy" draggable="false">
+                </div>
+                <div class="scene-slide" role="group" aria-roledescription="slide" aria-label="2 of 4: Concurrent inspection" aria-hidden="true">
+                  <img src="static/images/scenes/concurrent.webp" alt="Three of eight observations accepted as the inspectors work concurrently around Gateway." width="2016" height="1134" loading="lazy" draggable="false">
+                </div>
+                <div class="scene-slide" role="group" aria-roledescription="slide" aria-label="3 of 4: Feedback and reassignment" aria-hidden="true">
+                  <img src="static/images/scenes/reassign.webp" alt="Five observations accepted, with remaining assignments updated from execution progress." width="2016" height="1134" loading="lazy" draggable="false">
+                </div>
+                <div class="scene-slide" role="group" aria-roledescription="slide" aria-label="4 of 4: Complete coverage" aria-hidden="true">
+                  <img src="static/images/scenes/complete.webp" alt="All eight observations accepted after cooperative inspection of Gateway." width="2016" height="1134" loading="lazy" draggable="false">
+                </div>
+              </div>
+            </div>
+            <figcaption class="scene-navigation">
+              <span id="scene-caption">Initial allocation</span>
+              <span class="scene-transport">
+                <button type="button" id="scene-prev" aria-label="Previous inspection stage" aria-controls="scene-track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+                <button type="button" id="scene-next" aria-label="Next inspection stage" aria-controls="scene-track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
+              </span>
+            </figcaption>
+          </figure>
+          <div class="scene-controls" role="group" aria-label="Accepted observations by inspection stage">
+            <button type="button" id="scene-initial" aria-pressed="true" aria-controls="scene-track" data-scene="initial" aria-label="Initial allocation: 0 of 8 observations accepted"><span class="scene-count">0 / 8</span><span>Initial allocation</span></button>
+            <button type="button" id="scene-concurrent" aria-pressed="false" aria-controls="scene-track" data-scene="concurrent" aria-label="Concurrent inspection: 3 of 8 observations accepted"><span class="scene-count">3 / 8</span><span>Concurrent inspection</span></button>
+            <button type="button" id="scene-reassignment" aria-pressed="false" aria-controls="scene-track" data-scene="reassignment" aria-label="Feedback and reassignment: 5 of 8 observations accepted"><span class="scene-count">5 / 8</span><span>Reassignment</span></button>
+            <button type="button" id="scene-complete" aria-pressed="false" aria-controls="scene-track" data-scene="complete" aria-label="Complete coverage: 8 of 8 observations accepted"><span class="scene-count">8 / 8</span><span>Complete coverage</span></button>
+          </div>
+          <p class="sr-only" id="scene-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="paper-section wide" id="results">
+      <h2>Inspection Results</h2>
+      <nav class="study-nav" aria-label="Inspection results">
+        <a href="#panel-allocation">Assignment</a>
+        <a href="#panel-progress">Coordination</a>
+        <a href="#panel-controller">Control</a>
+        <a href="#panel-safety">Safety</a>
+      </nav>
+      <section id="panel-allocation" class="study-panel" aria-labelledby="heading-allocation">
+        <h3 id="heading-allocation">Viewpoint assignment</h3>
+        <p>GNN and VRP both averaged 174 s per inspection over 256 missions. Compared with VRP, GNN acquired the sixth observation <strong>7.9 s earlier</strong>, made <strong>38% fewer unfinished task switches</strong> and used 5.4% less nominal control effort.</p>
+        <div class="table-scroll" role="region" aria-label="Task allocation on 256 missions" tabindex="0">
+        <table class="results-table metrics">
+            <thead><tr><th scope="col">Metric</th><th scope="col">GNN</th><th scope="col">VRP</th><th scope="col">HAAL</th><th scope="col">REDA</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Safe completion</th><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+              <tr><th scope="row">Time (s)</th><td>174.17</td><td>174.13</td><td>194.22</td><td>246.25</td></tr>
+              <tr><th scope="row">Total path (m)</th><td>178.65</td><td>179.93</td><td>193.63</td><td>277.34</td></tr>
+              <tr><th scope="row">Nominal effort</th><td>9.78</td><td>10.34</td><td>12.25</td><td>17.42</td></tr>
+              <tr><th scope="row">Unfinished task switches</th><td>0.359</td><td>0.578</td><td>0.746</td><td>1.031</td></tr>
+            </tbody>
+          </table>
+      </div>
+        <p class="table-note">GNN results are averaged over three independent fits.</p>
+        <figure class="paper-figure acceptance">
+          <a href="static/images/acceptance.webp" target="_blank" rel="noopener"><img src="static/images/acceptance.webp" alt="Mean time to accept each of eight viewpoints and time saved by GNN relative to VRP, HAAL and REDA." width="2390" height="925" loading="lazy"></a>
+          <figcaption>GNN saved an average of 20 s over HAAL and 72 s over REDA. Most of the gain over HAAL came in the final three observations. Shading denotes 95% bootstrap intervals.</figcaption>
+        </figure>
+        <h4>How the four allocators divided one mission</h4>
+        <figure class="paper-figure routes">
+          <a href="static/images/routes.webp" target="_blank" rel="noopener"><img src="static/images/routes.webp" alt="Four trajectory plots and assignment schedules for the same initial conditions." width="2390" height="2160" loading="lazy"></a>
+          <figcaption>Two spacecraft observed targets 8 and 14 within 1 s of each other under GNN. HAAL assigned both targets to one spacecraft and finished about 70 s later.</figcaption>
+        </figure>
+      </section>
+      <section id="panel-progress" class="study-panel" aria-labelledby="heading-progress">
+        <h3 id="heading-progress">When to reassign an unfinished task</h3>
+        <p>Progress feedback enabled the spacecraft to complete <strong>all 192 runs safely</strong>. Retaining each assignment until completion led to 55 timeouts, 49 of them with just one target left to observe.</p>
+        <div class="table-scroll" role="region" aria-label="Retention rules, 64 missions and three fits" tabindex="0">
+        <table class="results-table">
+          <thead><tr><th scope="col">Retention rule</th><th scope="col">Safe runs</th><th scope="col">Restricted time (s)</th></tr></thead>
+          <tbody>
+            <tr class="ours"><th scope="row">Progress-based</th><td>192 / 192</td><td>234</td></tr>
+            <tr><th scope="row">Time-based</th><td>164 / 192</td><td>350</td></tr>
+            <tr><th scope="row">Completion-based</th><td>137 / 192</td><td>324</td></tr>
+          </tbody>
+        </table>
+      </div>
+        <p class="table-note">Each rule was tested on 64 missions with three allocator fits. Timeouts count as 600 s.</p>
+        <figure class="paper-figure progress">
+          <a href="static/images/progress.webp" target="_blank" rel="noopener"><img src="static/images/progress.webp" alt="Residual and inspector assignment over time for a productive approach and a stalled approach." width="2390" height="1005" loading="lazy"></a>
+          <figcaption>Progress feedback saved 43 s by retaining an active assignment (left) and enabled another spacecraft to complete a stalled observation (right).</figcaption>
+        </figure>
+        <h4>Completion, duration, path length and nominal effort by allocator fit</h4>
+        <figure class="paper-figure retention">
+          <a href="static/images/retention.webp" target="_blank" rel="noopener"><img src="static/images/retention.webp" alt="Safe completion, restricted time, path length and nominal effort for three retention rules." width="2390" height="1895" loading="lazy"></a>
+          <figcaption>Progress feedback reduced both path length and nominal effort across all three fits. Whiskers indicate 95% bootstrap intervals.</figcaption>
+        </figure>
+      </section>
+      <section id="panel-controller" class="study-panel" aria-labelledby="heading-controller">
+        <h3 id="heading-controller">SE(3)-QPPO, MAPPO and IPPO</h3>
+        <p>After 20,480 joint training steps, SE(3)-QPPO reached <strong>98.2% coverage</strong> on 32 missions, compared with 24.7% for MAPPO and 18.1% for IPPO. SE(3)-QPPO completed <strong>all 256 test missions safely</strong> with 29% lower mean total Δv than MAPPO and 28% lower than IPPO.</p>
+        <div class="table-scroll" role="region" aria-label="Controller comparison on 256 test missions" tabindex="0">
+        <table class="results-table metrics">
+            <thead><tr><th scope="col">Metric</th><th scope="col">SE(3)-QPPO</th><th scope="col">MAPPO</th><th scope="col">IPPO</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Restricted time (s)</th><td>179.6</td><td>266.4</td><td>239.0</td></tr>
+              <tr><th scope="row">Total Δv (m/s)</th><td>12.16</td><td>17.23</td><td>16.84</td></tr>
+              <tr><th scope="row">Entry to acceptance (s)</th><td>0.44</td><td>1.81</td><td>2.11</td></tr>
+              <tr><th scope="row">Safe completion</th><td>100.00%</td><td>92.19%</td><td>96.09%</td></tr>
+              <tr><th scope="row">Coverage</th><td>100.00%</td><td>99.02%</td><td>99.51%</td></tr>
+            </tbody>
+          </table>
+      </div>
+        <p class="table-note">Total Δv sums the velocity increments of the three spacecraft. Unsuccessful missions count as 600 s in the mean restricted time.</p>
+        <figure class="paper-figure learning">
+          <a href="static/images/learning.webp" target="_blank" rel="noopener"><img src="static/images/learning.webp" alt="Return, target coverage and safe completion for the three policies during training." width="2390" height="1725" loading="lazy"></a>
+          <figcaption>Learning curves show the mean and range across three training seeds.</figcaption>
+        </figure>
+        <h4>Approach speed and sensor alignment</h4>
+        <figure class="paper-figure approach">
+          <a href="static/images/approach.webp" target="_blank" rel="noopener"><img src="static/images/approach.webp" alt="Closing speed and pointing error for the same approach." width="2390" height="1100" loading="lazy"></a>
+          <figcaption>The spacecraft met the pointing requirement on entry with SE(3)-QPPO, 0.5 s after entry with MAPPO and 1.5 s after entry with IPPO. Diamonds mark observation acceptance.</figcaption>
+        </figure>
+        <h4>Safe completion by time and velocity increment</h4>
+        <figure class="paper-figure completion">
+          <a href="static/images/completion.webp" target="_blank" rel="noopener"><img src="static/images/completion.webp" alt="Cumulative safe completion across all 256 test missions." width="2390" height="955" loading="lazy"></a>
+          <figcaption>SE(3)-QPPO completed about three quarters of the missions safely within 200 s, compared with fewer than half for either baseline.</figcaption>
+        </figure>
+        <h4>Corrections applied by the safety filter</h4>
+        <figure class="paper-figure correction">
+          <a href="static/images/correction.webp" target="_blank" rel="noopener"><img src="static/images/correction.webp" alt="Distribution of translational corrections for each of the three policies." width="2390" height="920" loading="lazy"></a>
+          <figcaption>On the 227 missions all three policies completed safely, SE(3)-QPPO required smaller RMS acceleration corrections in 93% of comparisons with each baseline.</figcaption>
+        </figure>
+      </section>
+      <section id="panel-safety" class="study-panel" aria-labelledby="heading-safety">
+        <h3 id="heading-safety">Collision avoidance near Lunar Gateway</h3>
+        <p>With CBF filtering, the spacecraft maintained separation and station clearance throughout <strong>all 128 missions</strong>. MuJoCo replay detected station contact in 125 missions with actuator clipping alone and none with filtering.</p>
+        <div class="table-scroll" role="region" aria-label="Missions with a safety violation, out of 128" tabindex="0">
+        <table class="results-table metrics">
+            <thead><tr><th scope="col">Missions with a violation</th><th scope="col">CBF filter</th><th scope="col">Clipping alone</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Separation violations</th><td>0</td><td>64</td></tr>
+              <tr><th scope="row">Keep-out incursions</th><td>0</td><td>128</td></tr>
+              <tr><th scope="row">Mesh contacts</th><td>0</td><td>125</td></tr>
+            </tbody>
+          </table>
+      </div>
+        <p class="table-note">With filtering, inspections took 227 s on average and required 12% more applied control effort than with clipping alone.</p>
+        <figure class="paper-figure safety">
+          <a href="static/images/safety.webp" target="_blank" rel="noopener"><img src="static/images/safety.webp" alt="Clearance, coverage and cumulative control effort with and without filtering in one mission." width="2390" height="1930" loading="lazy"></a>
+          <figcaption>In the maneuver shown, avoiding both incursions added about 11 s to the inspection. Lower torque demand reduced total applied control effort by about 10%.</figcaption>
+        </figure>
+        <h4>Relative motion between two spacecraft</h4>
+        <figure class="paper-figure separation">
+          <a href="static/images/separation.webp" target="_blank" rel="noopener"><img src="static/images/separation.webp" alt="An unfiltered inspector enters the separation region of another spacecraft." width="2390" height="975" loading="lazy"></a>
+          <figcaption>The filter kept spacecraft 1 and 3 at least 4.8 m apart throughout the close pass.</figcaption>
+        </figure>
+        <h4>Motion near the station</h4>
+        <figure class="paper-figure station">
+          <a href="static/images/station.webp" target="_blank" rel="noopener"><img src="static/images/station.webp" alt="Inspector 2 approaches a Gateway keep-out box with and without the filter." width="2390" height="945" loading="lazy"></a>
+          <figcaption>The filter limited inward acceleration as spacecraft 2 moved along the boundary of the Gateway keep-out box.</figcaption>
+        </figure>
+        <p class="study-note">Across 64 additional missions, spacecraft separation exceeded the required distance by at least 0.120 m between safety updates. Station clearance remained at least 0.033 m.</p>
+      </section>
+    </section>
+
+    <section class="citation-section reading-width" id="citation">
+      <div class="citation-heading"><h2>BibTeX</h2><button type="button" id="copy-citation">Copy</button></div>
+      <pre><code id="bibtex">@misc{hou2026safehmarl,
+  title  = {Safe Hierarchical Multi-Agent Reinforcement Learning for
+            Multi-Spacecraft Close-Proximity Inspection},
+  author = {Hou, Junhao and Zhao, Zeyang and Qi, Jinling and Shen, Qiang},
+  year   = {2026},
+  note   = {Manuscript}
+}</code></pre>
+      <p id="copy-status" class="sr-only" role="status"></p>
+    </section>
+  </main>
+  <footer>
+    <p>SafeHMARL · Shanghai Jiao Tong University · Innovation Academy for Microsatellites of Chinese Academy of Sciences</p>
+    <p>Page layout adapted from <a href="https://nerfies.github.io/">Nerfies</a>. <span id="overview-title">SafeHMARL Overview · Narration by <a href="https://elevenlabs.io/">elevenlabs.io</a>.</span></p>
+  </footer>
+</body>
+</html>
