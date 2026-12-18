@@ -1,0 +1,104 @@
+{
+  "task": {
+    "agents": 3,
+    "target_catalog": 16,
+    "active_targets": 8,
+    "dt_s": 0.25,
+    "safety_dt_s": 0.05,
+    "horizon_steps": 2400
+  },
+  "allocation": {
+    "missions": 256,
+    "fit_seeds": [
+      61140301,
+      61140311,
+      61140321
+    ],
+    "mission_seeds": [
+      6925101,
+      6925102,
+      6925103,
+      6925104,
+      6925105,
+      6925106,
+      6925107,
+      6925108
+    ],
+    "missions_per_seed": 32,
+    "training_source_missions": 512,
+    "training_missions": 384,
+    "validation_missions": 128,
+    "branch_executions": 4762,
+    "figure_6": {
+      "mission_seed": 6925106,
+      "mission": 2,
+      "fit_seed": 61140301
+    }
+  },
+  "components": {
+    "persistence": {
+      "fit_ids": [
+        0,
+        1,
+        2
+      ],
+      "mission_seeds": [
+        314159,
+        271828
+      ],
+      "missions_per_fit": 64,
+      "bootstrap_replicates": 10000,
+      "bootstrap_seed": 2026
+    },
+    "controller": {
+      "missions": 256,
+      "training_seeds": {
+        "SE(3)-QPPO": 6732001,
+        "MAPPO": 6733001,
+        "IPPO": 6733001
+      }
+    },
+    "controller_seeds": {
+      "missions": 256,
+      "training_seeds": [
+        6731001,
+        6732001,
+        6733001
+      ]
+    },
+    "training": {
+      "missions": 32,
+      "mission_seed": 61151505,
+      "training_seeds": [
+        6731001,
+        6732001,
+        6733001
+      ]
+    },
+    "safety": {
+      "missions": 128,
+      "mission_seed": 314159,
+      "figure_13_mission": 6
+    },
+    "substeps": {
+      "missions": 64,
+      "mission_seeds": [
+        128001,
+        128002
+      ]
+    }
+  },
+  "sha256": {
+    "allocation/evaluation.npz": "865bdbf55a40401145fa3333a8ba1a583fa5bf348c9960fddbb06908d9ce46df",
+    "allocation/initial_states.npz": "aa2014806d9d961cc12511329fa501d0fd26bd2afc99be9acc0cf5ed45c9a2f8",
+    "allocation/training.npz": "3cda050db4d2d8a8ddb737cf89ddb0997c3fed2200703f801f42f5e25c4899d1",
+    "components/controller.csv": "e4dedc6127750f4b73ae745458150adcc7665196fefd62f17de79024b298a628",
+    "components/controller_seeds.csv": "875d47aaf7a716ea13de821fd1d064b3708b39d043cf32066f17d62c5e0a04a5",
+    "components/persistence.csv": "71e52a6dcc947302906a05d7049efc29944c950b3a14149b0c335d79f24e59f2",
+    "components/persistence_ci.json": "b52c474970e641d56aebd2d4fd66130b3d8bdadf600dbf18c7dbfbba3b304ad8",
+    "components/safety.csv": "dbbfe28ec77a2ba050b9a5713cc7a52fc761467759f0aa49b8f000a82972d8e8",
+    "components/safety_history.csv": "d8930852349dc45d68992d2bc0eae74ea1f3e120b7121fc8a223c9ddb3cbc6a8",
+    "components/substeps.csv": "52fd202a0cf4800d90bf7622fdf014179a1bb32b80ab3833ee9853dd422288fe",
+    "components/training.csv": "fb3199caf5cfb8e86509f115270072fae9300855062a79c6ea1476a703041ecc"
+  }
+}

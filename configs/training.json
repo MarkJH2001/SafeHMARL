@@ -1,0 +1,52 @@
+{
+  "dataset": "data/allocation/training.npz",
+  "fits": [
+    {
+      "initialization_seed": 61140301,
+      "minibatch_seed": 61140302
+    },
+    {
+      "initialization_seed": 61140311,
+      "minibatch_seed": 61140312
+    },
+    {
+      "initialization_seed": 61140321,
+      "minibatch_seed": 61140322
+    }
+  ],
+  "batch_size": 64,
+  "max_updates": 10000,
+  "checkpoints": [
+    0,
+    500,
+    1000,
+    2500,
+    5000,
+    10000
+  ],
+  "selected_update": 5000,
+  "model": {
+    "embedding_size": 64,
+    "decoder_hidden_size": 64,
+    "message_steps": 2,
+    "num_agents": 3,
+    "num_targets": 16,
+    "feature_dim": 38,
+    "geometry_proxy_divisor": 600.0
+  },
+  "loss": {
+    "geometry_proxy_divisor": 600.0,
+    "target_time_scale_seconds": 600.0,
+    "reference_delta_weight": 1.0,
+    "pair_difference_weight": 1.0,
+    "absolute_cost_weight": 0.05,
+    "huber_delta": 0.05,
+    "learning_rate": 0.0003,
+    "max_grad_norm": 0.5,
+    "adam_eps": 1e-05,
+    "epochs": 1,
+    "num_minibatches": 1,
+    "ranking_tie_tolerance": 1e-06,
+    "time_weight": 0.05
+  }
+}

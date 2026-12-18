@@ -1,0 +1,7 @@
+{
+  "seed": 6732001,
+  "rounds": 64,
+  "continuation_steps": 153815,
+  "num_envs": 16,
+  "pointing_hocbf": true
+}

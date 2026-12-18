@@ -1,0 +1,89 @@
+{
+  "task": {
+    "num_agents": 3,
+    "target_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      16,
+      17,
+      19,
+      20,
+      21
+    ],
+    "active_target_count": 8,
+    "active_target_sampling": "uniform_without_replacement",
+    "start_noise_std_m": 2.0,
+    "pointing_mode": "surface",
+    "visit_radius_m": 4.0,
+    "visit_alignment": 0.85,
+    "max_steps": 2400,
+    "dt_s": 0.25,
+    "visit_max_speed_m_s": 0.4,
+    "visit_max_omega_rad_s": 0.1
+  },
+  "dynamics": {
+    "model": "fully_actuated_se3_rigid_body",
+    "backend": "lie",
+    "max_speed_m_s": 1.2,
+    "max_omega_rad_s": 0.25,
+    "max_acceleration_m_s2": 0.6,
+    "max_torque_n_m": 0.8,
+    "mass_kg": 12.0,
+    "diag_inertia_kg_m2": [
+      2.6,
+      11.2,
+      10.6
+    ],
+    "nominal_max_acceleration_m_s2": 0.35,
+    "nominal_max_torque_n_m": 0.45
+  },
+  "safety": {
+    "collision_cbf": true,
+    "pointing_hocbf": false,
+    "inspector_bounding_radius_m": 2.3,
+    "minimum_center_separation_m": 4.8,
+    "station_cbf_margin_m": 0.0,
+    "sample_hold_station_margin_m": 0.06,
+    "sample_hold_pair_margin_m": 0.12,
+    "collision_cbf_k1": 0.8,
+    "collision_cbf_k2": 1.2,
+    "pointing_hocbf_k1": 3.0,
+    "pointing_hocbf_k2": 4.5,
+    "safety_substeps": 5,
+    "safety_period_s": 0.05,
+    "pointing_kp": 0.9,
+    "pointing_kd": 6.0,
+    "qp_max_iterations": 240,
+    "optimization_slack": false,
+    "infeasibility_policy": "resolve_collision_priority_qp_then_apply_bounded_braking_on_numerical_fault",
+    "pointing_acquisition_radius_m": 8.0
+  },
+  "controller": {
+    "algorithm": "qppo",
+    "execution": "deterministic_actor_mean",
+    "guidance": {
+      "near_goal_radius_scale": 2.0,
+      "near_goal_speed_coef": 0.75,
+      "near_goal_tangential_speed_coef": 1.0,
+      "near_goal_omega_coef": 1.0,
+      "near_goal_pointing_error_coef": 1.5,
+      "path_obstruction_coef": 4.0
+    },
+    "constraint_aware_observation": true,
+    "safety_reward_shaping": false
+  },
+  "progress": {
+    "option_steps": 64,
+    "stall_options": 3,
+    "residual_decrease": 0.05
+  }
+}

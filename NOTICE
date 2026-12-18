@@ -1,0 +1,22 @@
+SafeHMARL
+Safe Hierarchical Multi-Agent Reinforcement Learning for
+Multi-Spacecraft Close-Proximity Inspection
+Junhao Hou, Zeyang Zhao, Jinling Qi, and Qiang Shen
+
+SmallSatSim
+https://github.com/usclaser/smallsat-sim
+The Lunar Gateway geometry and spacecraft simulation references originate
+from SmallSatSim. The compact station geometry in environment/gateway.json
+was computed from its Gateway model. SmallSatSim is distributed under the
+Apache License, Version 2.0; a copy is in
+licenses/SmallSatSim-Apache-2.0.txt.
+
+TinyCBF
+Copyright (c) 2026 TinyCBF contributors.
+The box and halfspace projection routines in safety/projection.py and
+safety/working_set.py adapt TinyCBF's JAX reference implementation and
+dual reconstruction. The MIT License is reproduced in
+licenses/TinyCBF-MIT.txt.
+
+JAX, Flax, Optax, CBFpy, and QPax are installed as dependencies. Their
+copyright and license notices accompany their respective distributions.

@@ -1,0 +1,23 @@
+{
+  "qppo": {
+    "method": "SE(3)-QPPO",
+    "seed": 6732001,
+    "environment_steps": 864697,
+    "file": "qppo.npz",
+    "sha256": "040bf4174d34a8f03fffdd042a2607eb8811316a36edc57deeaa138dcd27760b"
+  },
+  "mappo": {
+    "method": "MAPPO",
+    "seed": 6733001,
+    "environment_steps": 1175050,
+    "file": "mappo.npz",
+    "sha256": "43eeb89b890823737561b454f9e3e59e1b4f49626e7a75c47cc80021db4a9c71"
+  },
+  "ippo": {
+    "method": "IPPO",
+    "seed": 6733001,
+    "environment_steps": 1135047,
+    "file": "ippo.npz",
+    "sha256": "9fc3e8c56dc6bd85ad146c7a9ffd78d51a48e3b9e99eb3edc8bd67213bf5a3cb"
+  }
+}

@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "safehmarl"
+version = "0.1.0"
+description = "Safe Hierarchical Multi-Agent Reinforcement Learning for Multi-Spacecraft Close-Proximity Inspection"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
+requires-python = ">=3.12"
+authors = [
+  {name = "Junhao Hou"},
+  {name = "Zeyang Zhao"},
+  {name = "Jinling Qi"},
+  {name = "Qiang Shen"},
+]
+dependencies = [
+  "jax>=0.10.1,<0.11",
+  "flax>=0.12.7,<0.13",
+  "optax>=0.2.8,<0.3",
+  "numpy>=2.0,<3",
+  "qpax==0.1.3",
+  "cbfpy>=0.0.4,<0.1",
+]
+
+[project.optional-dependencies]
+cuda = ["jax[cuda13]>=0.10.1,<0.11"]
+plots = ["matplotlib>=3.10,<3.11"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+safehmarl = "safehmarl.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/safehmarl"]
+
+[tool.hatch.build.targets.wheel.force-include]
+configs = "safehmarl/resources/configs"
+checkpoints = "safehmarl/resources/checkpoints"
+data = "safehmarl/resources/data"
+licenses = "safehmarl/resources/licenses"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

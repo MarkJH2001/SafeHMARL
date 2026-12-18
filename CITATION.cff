@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying paper when using this software."
+type: software
+license: MIT
+title: SafeHMARL
+version: 0.1.0
+authors:
+  - family-names: Hou
+    given-names: Junhao
+  - family-names: Zhao
+    given-names: Zeyang
+  - family-names: Qi
+    given-names: Jinling
+  - family-names: Shen
+    given-names: Qiang
+preferred-citation:
+  type: manuscript
+  title: "Safe Hierarchical Multi-Agent Reinforcement Learning for Multi-Spacecraft Close-Proximity Inspection"
+  authors:
+    - family-names: Hou
+      given-names: Junhao
+    - family-names: Zhao
+      given-names: Zeyang
+    - family-names: Qi
+      given-names: Jinling
+    - family-names: Shen
+      given-names: Qiang
+  year: 2026
