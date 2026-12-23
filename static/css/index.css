@@ -186,6 +186,7 @@ footer p { margin: 0 0 4px; }
 .study-panel > h4 + figure { margin-top: 18px; }
 .table-scroll { margin: 24px auto 0; max-width: 1020px; }
 .results-table .ours, .metrics tr > :nth-child(2) { background: #eaf4f1; font-weight: 600; }
+.metrics th:first-child { white-space: normal; text-wrap: pretty; }
 .metrics thead tr > :nth-child(2) { color: #126d65; font-weight: 700; }
 .paper-header h1 span { white-space: nowrap; }
 .results-table thead th { white-space: normal; line-height: 1.25; }
@@ -197,7 +198,9 @@ footer p { margin: 0 0 4px; }
   .results-table td, .results-table th { padding: 11px 1.2vw; }
   .results-table th:first-child { padding-left: 2px; }
   .results-table tr > :last-child { padding-right: 2px; }
-  .metrics th:first-child { width: 34%; }
+  .metrics th:first-child { width: 30%; }
+  .metrics thead th { font-size: clamp(12px, 3.4vw, 15px); }
+  .metrics td, .metrics th { padding-inline: 0.9vw; }
   .metrics thead tr > :nth-child(2) { white-space: nowrap; }
   .citation-section pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .paper-figure { margin-block: 25px; }
@@ -212,4 +215,26 @@ footer p { margin: 0 0 4px; }
   .paper-header h1 { font-size: 26px; }
   .results-table td, .results-table th { padding-inline: 3px; }
   .video-key { flex-wrap: wrap; }
+}
+
+@media (max-width: 480px) {
+  #panel-allocation .metrics,
+  #panel-allocation .metrics thead,
+  #panel-allocation .metrics tbody { display: block; }
+  #panel-allocation .metrics tr {
+    display: grid;
+    grid-template-columns: 20% 27% 33% 20%;
+  }
+  #panel-allocation .metrics thead th:first-child { display: none; }
+  #panel-allocation .metrics tr > :not(:first-child) {
+    text-align: center;
+    padding: 9px 0;
+  }
+  #panel-allocation .metrics tbody th {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 10px 2px 5px;
+    border-bottom: 0;
+    color: var(--muted);
+  }
 }

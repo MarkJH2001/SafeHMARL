@@ -12,7 +12,7 @@
   <title>SafeHMARL | Safe Hierarchical Multi-Agent Reinforcement Learning for Multi-Spacecraft Close-Proximity Inspection</title>
   <link rel="preload" href="static/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="static/css/index.css?v=51196e5e94">
+  <link rel="stylesheet" href="static/css/index.css?v=4936361264">
   <script src="static/js/index.js?v=8fac955cd1" defer></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
         <a href="mailto:qijl@microsate.com">Jinling Qi<sup>2</sup></a><span>,</span>
         <a href="mailto:qiangshen@sjtu.edu.cn">Qiang Shen<sup>1,*</sup></a>
       </p>
-      <p class="affiliation"><sup>1</sup> Shanghai Jiao Tong University, Shanghai 200240, China</p>
+      <p class="affiliation"><sup>1</sup> School of Aeronautics and Astronautics, Shanghai Jiao Tong University, Shanghai 200240, China</p>
       <p class="affiliation"><sup>2</sup> Innovation Academy for Microsatellites of Chinese Academy of Sciences, Shanghai 201203, China</p>
       <p class="corresponding"><sup>*</sup> Corresponding author</p>
       <div class="resource-buttons">
@@ -45,16 +45,16 @@
     </header>
 
     <figure class="overview wide" id="video">
-      <video controls playsinline preload="metadata" width="3840" height="2160" aria-labelledby="overview-title" poster="static/images/safehmarl_overview.png?v=fe07a2e329">
-        <source src="static/videos/safehmarl_overview_4k.mp4?v=cc6431703b" type="video/mp4">
-        <a href="static/videos/safehmarl_overview_4k.mp4?v=cc6431703b">Watch the SafeHMARL overview.</a>
+      <video controls playsinline preload="metadata" width="3840" height="2160" aria-label="SafeHMARL narrated overview" poster="static/images/safehmarl_overview.png?v=fe07a2e329">
+        <source src="static/videos/safehmarl_overview_4k.mp4?v=46361e7ea5" type="video/mp4">
+        <a href="static/videos/safehmarl_overview_4k.mp4?v=46361e7ea5">Watch the SafeHMARL overview.</a>
       </video>
     </figure>
 
     <section class="abstract-band" id="abstract">
       <div class="reading-width">
         <h2>Abstract</h2>
-        <p>In close-proximity inspection of a space station, each spacecraft should reach its assigned viewpoint and aim its sensor at the corresponding surface point while maintaining clearance from the station and other spacecraft. Reassigning a spacecraft as it aligns its sensor can interrupt an approach close to completion. To coordinate assignment and maneuver execution, a hierarchical learning framework is developed. First, a graph neural network predicts the remaining inspection time for each complete assignment. Progress feedback retains productive assignments and releases stalled ones. Second, a shared policy trained by proximal policy optimization (PPO) uses body-frame quotient observations to generate nominal maneuver commands, with sensor pointing guidance near the viewpoint. Finally, a joint safety filter solves a quadratic program to adjust the spacecraft commands together under clearance, velocity, and actuator constraints. In simulations around the Lunar Gateway station, graph-based allocation acquires intermediate observations earlier with fewer unfinished reassignments and lower control effort, and progress feedback increases the safe completion rate. The shared policy shortens mission duration and reduces total velocity increment relative to the multi-agent and independent PPO baselines. In the collision-avoidance trials, the joint filter maintains inter-spacecraft separation and prevents contact with the station.</p>
+        <p>In close-proximity inspection of a space station, each spacecraft of a cooperative cluster should reach its assigned viewpoint and aim its sensor at the corresponding surface point while maintaining clearance from the station and other spacecraft. To integrate high-level task allocation and low-level pose control, a hierarchical multi-agent reinforcement learning framework is developed. First, a graph neural network is designed to predict the remaining inspection time for each complete assignment. Whether an assigned viewpoint should be retained or released depends on the inspection progress feedback. Second, an equivariant policy is developed via proximal policy optimization (PPO) for multi-spacecraft cooperative pose control, exploiting SE(3) symmetry in both observation and action representations. Finally, a quadratic program–based safety filter adjusts the policy commands to guarantee collision avoidance under state and input constraints. In simulations around the Lunar Gateway station, graph-based task allocation improves inspection efficiency with fewer task reassignments, a shorter total path length, and lower control effort, and progress feedback further improves the mission completion rate. The equivariant pose control policy achieves higher training efficiency than other PPO baseline algorithms, while the safety filter maintains inter-spacecraft separation and prevents contact with the space station.</p>
       </div>
     </section>
 
@@ -142,29 +142,32 @@
       </nav>
       <section id="panel-allocation" class="study-panel" aria-labelledby="heading-allocation">
         <h3 id="heading-allocation">Viewpoint assignment</h3>
-        <p>GNN and VRP both averaged 174 s per inspection over 256 missions. Compared with VRP, GNN acquired the sixth observation <strong>7.9 s earlier</strong>, made <strong>38% fewer unfinished task switches</strong> and used 5.4% less nominal control effort.</p>
+        <p>Across 256 missions, the graph neural network (GNN) finished <strong>18.78&nbsp;s earlier on average</strong> than the fastest baseline, <a href="https://doi.org/10.1016/j.ast.2026.113895" target="_blank" rel="noopener">deferred acceptance (DA)</a>. GNN halved reassignments of unfinished tasks and reduced nominal control effort by 19.82%.</p>
         <div class="table-scroll" role="region" aria-label="Task allocation on 256 missions" tabindex="0">
-        <table class="results-table metrics">
-            <thead><tr><th scope="col">Metric</th><th scope="col">GNN</th><th scope="col">VRP</th><th scope="col">HAAL</th><th scope="col">REDA</th></tr></thead>
+          <table class="results-table metrics" aria-describedby="assignment-note">
+            <caption class="sr-only">Performance comparison of task allocation algorithms.</caption>
+            <thead><tr><th scope="col">Metric</th><th scope="col">GNN</th><th scope="col">Hungarian</th><th scope="col">Compatibility</th><th scope="col">DA</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Safe completion</th><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr>
-              <tr><th scope="row">Time (s)</th><td>174.17</td><td>174.13</td><td>194.22</td><td>246.25</td></tr>
-              <tr><th scope="row">Total path (m)</th><td>178.65</td><td>179.93</td><td>193.63</td><td>277.34</td></tr>
-              <tr><th scope="row">Nominal effort</th><td>9.78</td><td>10.34</td><td>12.25</td><td>17.42</td></tr>
-              <tr><th scope="row">Unfinished task switches</th><td>0.359</td><td>0.578</td><td>0.746</td><td>1.031</td></tr>
+              <tr><th scope="row">Safely completed missions</th><td>256</td><td>255</td><td>256</td><td>256</td></tr>
+              <tr><th scope="row">Mean restricted duration (s)</th><td>174.19</td><td>222.40</td><td>198.44</td><td>192.98</td></tr>
+              <tr><th scope="row">Mean total path length (m)</th><td>178.42</td><td>223.87</td><td>203.85</td><td>193.23</td></tr>
+              <tr><th scope="row">Mean nominal control effort</th><td>9.79</td><td>16.78</td><td>12.32</td><td>12.21</td></tr>
+              <tr><th scope="row">Mean reassignments of unfinished tasks</th><td>0.365</td><td>1.270</td><td>0.656</td><td>0.730</td></tr>
             </tbody>
           </table>
-      </div>
-        <p class="table-note">GNN results are averaged over three independent fits.</p>
+        </div>
+        <p class="table-note" id="assignment-note">All four allocators shared the same progress feedback, pose controller, pointing guidance and safety filter. GNN results are averages over three independently trained models. The Hungarian method timed out once after seven observations. That mission counts as 600 s in the mean restricted duration.</p>
+        <h4>Time to each observation</h4>
         <figure class="paper-figure acceptance">
-          <a href="static/images/acceptance.webp" target="_blank" rel="noopener"><img src="static/images/acceptance.webp" alt="Mean time to accept each of eight viewpoints and time saved by GNN relative to VRP, HAAL and REDA." width="2390" height="925" loading="lazy"></a>
-          <figcaption>GNN saved an average of 20 s over HAAL and 72 s over REDA. Most of the gain over HAAL came in the final three observations. Shading denotes 95% bootstrap intervals.</figcaption>
+          <a href="static/images/acceptance.webp?v=df6a2e158d" target="_blank" rel="noopener"><img src="static/images/acceptance.webp?v=df6a2e158d" alt="Mean elapsed time for one through eight observations and the time saved by GNN over Hungarian, Compatibility and DA." width="2800" height="1124" loading="lazy"></a>
+          <figcaption>GNN and DA completed four observations in 63.38 and 64.73&nbsp;s on average. The gap grew to 8.07 s at the sixth observation and 18.78 s at the eighth. The right panel shows each baseline’s time minus the GNN time. Shading marks 95% bootstrap confidence intervals.</figcaption>
         </figure>
-        <h4>How the four allocators divided one mission</h4>
+        <h4>How the last two assignments changed one mission</h4>
         <figure class="paper-figure routes">
-          <a href="static/images/routes.webp" target="_blank" rel="noopener"><img src="static/images/routes.webp" alt="Four trajectory plots and assignment schedules for the same initial conditions." width="2390" height="2160" loading="lazy"></a>
-          <figcaption>Two spacecraft observed targets 8 and 14 within 1 s of each other under GNN. HAAL assigned both targets to one spacecraft and finished about 70 s later.</figcaption>
+          <a href="static/images/routes.webp?v=ceab71c928" target="_blank" rel="noopener"><img src="static/images/routes.webp?v=ceab71c928" alt="Spacecraft trajectories and schedules for one mission. GNN finished in 110.00 s, Hungarian in 308.75 s, Compatibility in 336.50 s and DA in 179.50 s." width="2800" height="2788" loading="lazy"></a>
+          <figcaption>GNN and DA completed the first five observations at identical times. With GNN, two spacecraft observed targets 14 and 8 in parallel, finishing at 109.50 and 110.00 s. With DA, spacecraft 3 observed target 8 and took over target 14 from spacecraft 2 at 112.00&nbsp;s. It finished at 179.50 s, <strong>69.50 s later</strong> than GNN.</figcaption>
         </figure>
+        <p class="study-note">Removing the prediction of remaining inspection time raised the mean restricted duration from 174.19 to 194.04&nbsp;s. The mean difference was 19.85&nbsp;s (95% bootstrap confidence interval, 12.67–27.38&nbsp;s).</p>
       </section>
       <section id="panel-progress" class="study-panel" aria-labelledby="heading-progress">
         <h3 id="heading-progress">When to reassign an unfinished task</h3>
@@ -272,7 +275,7 @@
   </main>
   <footer>
     <p>SafeHMARL · Shanghai Jiao Tong University · Innovation Academy for Microsatellites of Chinese Academy of Sciences</p>
-    <p>Page layout adapted from <a href="https://nerfies.github.io/">Nerfies</a>. <span id="overview-title">SafeHMARL Overview · Narration by <a href="https://elevenlabs.io/">elevenlabs.io</a>.</span></p>
+    <p>Page layout adapted from <a href="https://nerfies.github.io/">Nerfies</a>. <span>SafeHMARL Overview · Narration by <a href="https://elevenlabs.io/">elevenlabs.io</a>.</span></p>
   </footer>
 </body>
 </html>
