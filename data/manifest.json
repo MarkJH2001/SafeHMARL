@@ -33,7 +33,16 @@
       "mission_seed": 6925106,
       "mission": 2,
       "fit_seed": 61140301
-    }
+    },
+    "methods": [
+      "execution_aware",
+      "hungarian",
+      "compatibility",
+      "da"
+    ],
+    "bootstrap_seed": 61139911,
+    "bootstrap_replicates": 10000,
+    "ablation_execution_cost_weight": 0.0
   },
   "components": {
     "persistence": {
@@ -89,8 +98,13 @@
     }
   },
   "sha256": {
-    "allocation/evaluation.npz": "865bdbf55a40401145fa3333a8ba1a583fa5bf348c9960fddbb06908d9ce46df",
+    "allocation/ablation.npz": "5db7615efe63a7fd242a7f0bdbeb428979583173e58456a72587e629aa60b2f9",
+    "allocation/evaluation.npz": "07525335a38f92f1be60c489210e575864d9902fdab7ae31aba2ae99cc3c2aff",
     "allocation/initial_states.npz": "aa2014806d9d961cc12511329fa501d0fd26bd2afc99be9acc0cf5ed45c9a2f8",
+    "allocation/mission/assignments.csv": "22db0eec52279df4af6c2fa55e908abba6b380075d46988efeddc657882a8c1c",
+    "allocation/mission/events.csv": "801d732f14750713ee8a560d24fa65fb339c6252ec1ed625f5f99f29f2f508b3",
+    "allocation/mission/positions.csv": "c98b8f74ddcd60818f77a3e90df33c4e99a9d0ab529cd01b4c0167393e76209b",
+    "allocation/mission/targets.csv": "0c786a868d5da19afa025ae8949323d09382ac83bc8105d322f9068ba16581a0",
     "allocation/training.npz": "3cda050db4d2d8a8ddb737cf89ddb0997c3fed2200703f801f42f5e25c4899d1",
     "components/controller.csv": "e4dedc6127750f4b73ae745458150adcc7665196fefd62f17de79024b298a628",
     "components/controller_seeds.csv": "875d47aaf7a716ea13de821fd1d064b3708b39d043cf32066f17d62c5e0a04a5",

@@ -11,7 +11,12 @@ import numpy as np
 
 from safehmarl.paths import resource_root
 
-LABELS = {"execution_aware": "GNN", "vrp": "VRP", "haal": "HAAL", "reda": "REDA"}
+LABELS = {
+    "execution_aware": "GNN",
+    "hungarian": "Hungarian",
+    "compatibility": "Compatibility",
+    "da": "DA",
+}
 POLICIES = {"qppo": "SE(3)-QPPO", "mappo": "MAPPO", "ippo": "IPPO"}
 METRICS = (
     "safe_success",
@@ -54,49 +59,80 @@ def _allocation_table(methods):
         table.append(
             {
                 "method": LABELS.get(name, name),
-                "safe_success_pct": 100 * float(metrics["safe_success"].mean()),
-                "restricted_time_s": float(metrics["restricted_duration_s"].mean()),
-                "total_path_m": float(metrics["path_m"].mean()),
-                "nominal_effort": float(metrics["nominal_effort"].mean()),
-                "unfinished_switches": float(metrics["unfinished_switches"].mean()),
+                "safe_completions": float(metrics["safe_success"].sum(axis=1).mean()),
+                "restricted_time_s": float(metrics["restricted_duration_s"].mean(dtype=float)),
+                "total_path_m": float(metrics["path_m"].mean(dtype=float)),
+                "nominal_effort": float(metrics["nominal_effort"].mean(dtype=float)),
+                "unfinished_switches": float(metrics["unfinished_switches"].mean(dtype=float)),
             }
         )
     return table
 
 
-def _visit_intervals(gaps, count, seed):
-    """Resample fits and missions independently, keeping each baseline paired with GNN."""
+def _resampling_weights(rng, count, size):
+    """Frequency of each sampled mission or fit in each bootstrap replicate."""
+    sampled = rng.integers(size, size=(count, size), dtype=np.int32)
+    sampled += np.arange(count, dtype=np.int32)[:, None] * size
+    return np.bincount(sampled.ravel(), minlength=count * size).reshape(count, size) / size
+
+
+def _paired_intervals(gnn, comparisons, geometry, count, seed):
+    """Pair by mission and resample entire GNN fits independently of mission IDs."""
     rng = np.random.default_rng(seed)
-    n_fits, n_missions = gaps.shape[:2]
-    samples = np.empty((count, *gaps.shape[2:]))
-    for draw in range(count):
-        fits = rng.integers(n_fits, size=n_fits)
-        missions = rng.integers(n_missions, size=n_missions)
-        samples[draw] = gaps[fits[:, None], missions].mean(axis=(0, 1))
-    return np.quantile(samples, [0.025, 0.975], axis=0)
+    fits, missions = gnn.shape[:2]
+    mission_weights = _resampling_weights(rng, count, missions)
+    fit_weights = _resampling_weights(rng, count, fits)
+    estimates = sum(
+        (mission_weights @ sample) * fit_weights[:, i, None] for i, sample in enumerate(gnn)
+    )
+    intervals = {
+        name: np.quantile(mission_weights @ times - estimates, [0.025, 0.975], axis=0)
+        for name, times in comparisons.items()
+    }
+    # The last observation gives the restricted duration on this cohort.
+    savings = mission_weights @ geometry - estimates[:, -1]
+    return intervals, np.quantile(savings, [0.025, 0.975])
 
 
 def allocation(data):
-    """Table 2 and time saved at each successive observation in Fig. 5."""
+    """Reconstruct Table 2, the time-prediction ablation and Fig. 5."""
     config = json.loads((resource_root() / "configs/evaluation.json").read_text())
+    limit = config["horizon_steps"]
+    with np.load(data / "allocation/initial_states.npz") as initial:
+        active = initial["active_targets"]
+    n_targets = int(active[0].sum())
+    methods, visits, contacts = {}, {}, {}
     with np.load(data / "allocation/evaluation.npz") as archive:
-        methods = {name: {key: archive[f"{name}__{key}"] for key in METRICS} for name in LABELS}
-        visits = {
-            label: np.sort(archive[f"{name}__first_visit_step"], axis=-1)[..., :8] * config["dt_s"]
-            for name, label in LABELS.items()
-        }
-    baselines = ("VRP", "HAAL", "REDA")
-    gaps = np.stack([visits[name] - visits["GNN"] for name in baselines], axis=-1)
-    intervals = _visit_intervals(gaps, config["bootstrap_replicates"], config["bootstrap_seed"])
+        for name, label in LABELS.items():
+            methods[name] = {key: archive[f"{name}__{key}"] for key in METRICS}
+            contacts[label] = int(archive[f"{name}__mesh_contact_states"].sum())
+            steps = archive[f"{name}__first_visit_step"]
+            # An unobserved active target contributes the mission limit.
+            capped = np.minimum(np.where(active, steps, limit), limit)
+            visits[label] = np.sort(capped, axis=-1)[..., :n_targets] * config["dt_s"]
+
+    with np.load(data / "allocation/ablation.npz") as archive:
+        geometry = {key: archive[key][None, :] for key in METRICS}
+    gnn = visits["GNN"]
+    baselines = {name: times[0] for name, times in visits.items() if name != "GNN"}
+    ablated_time = geometry["restricted_duration_s"][0]
+    intervals, ablation_interval = _paired_intervals(
+        gnn, baselines, ablated_time, config["bootstrap_replicates"], config["bootstrap_seed"]
+    )
+    ablation = _allocation_table({"Geometry only": geometry})[0]
+    ablation["gnn_savings_s"] = float((ablated_time - gnn[..., -1]).mean())
+    ablation["ci95_s"] = ablation_interval.tolist()
     return _allocation_table(methods), {
         "acceptance_s": {k: v.mean(axis=(0, 1)).tolist() for k, v in visits.items()},
         "gnn_savings_s": {
             name: {
-                "mean": gaps[..., i].mean(axis=(0, 1)).tolist(),
-                "ci95": intervals[..., i].tolist(),
+                "mean": (time - gnn).mean(axis=(0, 1)).tolist(),
+                "ci95": intervals[name].tolist(),
             }
-            for i, name in enumerate(baselines)
+            for name, time in baselines.items()
         },
+        "geometry_only": ablation,
+        "mesh_contact_states": contacts,
     }
 
 
@@ -114,6 +150,8 @@ def evaluation(path):
             method = POLICIES.get(profile["controller"], profile["controller"])
         else:
             method = profile["method"].replace("-", "_")
+            if method == "geometry_only":
+                method = "Geometry only"
         batches = profile["batches"]
         if [b["seed"] for b in batches] != run["mission_seeds"]:
             raise ValueError("Profiles must share the same ordered mission seeds")
@@ -233,6 +271,8 @@ def figures(data, out, report):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    from .allocation_figures import plot_assignment, plot_progress
+
     out.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update(
         {
@@ -258,22 +298,8 @@ def figures(data, out, report):
         fig.savefig(out / (name + ".pdf"))
         plt.close(fig)
 
-    fig, (left, right) = plt.subplots(1, 2, figsize=(8, 3.2))
-    x = np.arange(1, 9)
-    for i, (name, times) in enumerate(report["allocation"]["acceptance_s"].items()):
-        style = {"color": allocation_colors[i], "marker": markers[i], "mfc": "white", "ms": 4}
-        left.plot(x, times, label=name, **style)
-        if name != "GNN":
-            savings = report["allocation"]["gnn_savings_s"][name]
-            right.plot(x, savings["mean"], **style)
-            right.fill_between(x, *savings["ci95"], color=allocation_colors[i], alpha=0.14)
-    for axis, ylabel in zip(
-        (left, right), ("Mean time to acceptance (s)", "Time saved by GNN (s)")
-    ):
-        axis.set(xticks=x, xlabel="Number of accepted viewpoints", ylabel=ylabel)
-    right.axhline(0, color="black", linestyle="--", linewidth=0.7)
-    fig.legend(*left.get_legend_handles_labels(), loc="upper center", ncol=4)
-    save(fig, "allocation")
+    plot_progress(report["allocation"], out / "allocation.pdf")
+    plot_assignment(data / "allocation/mission", out / "assignment.pdf")
 
     fig, axes = plt.subplots(2, 2, figsize=(8, 5.5))
     intervals = json.loads((data / "components/persistence_ci.json").read_text())

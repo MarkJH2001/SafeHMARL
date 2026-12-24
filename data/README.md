@@ -13,6 +13,27 @@ acceptance on the final assignment and the RMS acceleration correction.
 
 ## Viewpoint assignment
 
+[Evaluation data](allocation/evaluation.npz) contain the mission outcomes in Table 2 and the observation times in Fig. 5. The array keys have the form `method__metric`. The four prefixes are `execution_aware` (GNN), `hungarian`, `compatibility` and `da` (deferred acceptance). Each array begins with the model and mission axes. The GNN has three fits and the other methods have one run per mission.
+
+[Initial states](allocation/initial_states.npz) follow the same mission order. Each of eight seeds contributes 32 missions. The three spacecraft inspect eight of sixteen targets per mission. The control policy, pointing guidance, progress rule and collision filter are common to all four methods.
+
+| Field | Meaning |
+| --- | --- |
+| `safe_success`, `coverage` | Safe mission completion and the fraction of assigned inspection targets observed. |
+| `steps`, `duration_s`, `restricted_duration_s` | Policy steps and elapsed time. Restricted duration assigns 600 s to an incomplete or unsafe mission. |
+| `path_m`, `nominal_effort`, `unfinished_switches` | Total path length, nominal control effort and reassignments of unfinished tasks. |
+| `first_visit_step`, `first_visit_accepting_agents` | First accepted observation for each target and the observing spacecraft. Mask the catalog with `active_targets` from the initial states. |
+| `min_pair_distance_m`, `min_station_physical_clearance_m` | Minimum spacecraft separation and minimum clearance from the station. |
+| `mesh_contact_states` | Number of states with contact in the MuJoCo replay. |
+
+For Fig. 5, sort the eight observation steps per mission and multiply by 0.25 s. A step value of 2401 denotes an unobserved target. The Hungarian run at seed 6925107, index 0, reached seven targets. Its eighth observation is capped at the 600 s horizon. The time differences are baseline minus GNN. The 10,000 paired bootstrap replicates resample the same missions across methods and independently resample the three GNN fits.
+
+[Figure 6](allocation/mission) uses seed 6925106, zero-based mission index 2 and GNN fit 61140301. The CSV files give the spacecraft positions, viewpoint coordinates, assignment intervals and observation events. Spacecraft and viewpoint numbers start at one in these files. Mission durations are 110.00 s for GNN, 308.75 s for Hungarian, 336.50 s for Compatibility and 179.50 s for DA.
+
+[The ablation](allocation/ablation.npz) sets the prediction weight to zero for the same 256 missions. Its metric arrays have a single mission axis. The [evaluation settings](../configs/evaluation.json) list the seeds, control period and time limit.
+
+## Training data
+
 `allocation/training.npz` contains three decision states from each of 512 source
 missions. The split is by mission, with 384 for training and 128 for validation.
 Each mission has eight candidate slots at the initial decision and four at each
@@ -20,21 +41,9 @@ of two later decisions. The 4,762 distinct rollouts provide the training and
 validation targets. `valid` marks filled slots, `executed_here` marks distinct
 rollouts and `split_train` identifies training rows. Target indices start at zero.
 
-`allocation/initial_states.npz` stores 256 initial conditions in seed order,
-with 32 missions per seed. The mission axis in `allocation/evaluation.npz` follows
-the same order. Each `method__metric` array starts with the fit and mission axes.
-The GNN has three fits. VRP, HAAL and REDA each have one profile. The comparison
-averages over fits and resamples the same missions across all methods for the
-bootstrap intervals in Fig. 5. In `first_visit_step`, a value of 2401 denotes a
-viewpoint without an observation during the 2400 policy steps.
-
-Tables 2 and 3 use the same initial conditions. The [evaluation settings](../configs/evaluation.json)
-specify the allocator fits, mission order and safety constraints for each study.
-All four allocators in Table 2 share the same pointing guidance and auxiliary
-pointing constraints. The controller comparison in Table 3 uses pointing
-guidance with the collision filter and a fixed GNN (`controller_reference.msgpack`).
-
 ## Component comparisons
+
+Table 3 uses the same 256 initial conditions and a fixed GNN (`controller_reference.msgpack`) for all three pose control policies.
 
 | File under `components/` | Observation unit |
 | --- | --- |

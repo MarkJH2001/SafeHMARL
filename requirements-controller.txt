@@ -1,0 +1,9 @@
+# Versions used for the controller study (Python 3.12).
+jax==0.10.1
+jaxlib==0.10.1
+flax==0.12.7
+optax==0.2.8
+numpy==2.4.6
+qpax==0.1.3
+cbfpy==0.0.4
+matplotlib==3.10.9

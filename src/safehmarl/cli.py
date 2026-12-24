@@ -8,10 +8,9 @@ import os
 import time
 from pathlib import Path
 
+from .allocation import GNN, METHODS
 from .paths import resource_root
 
-GNN = "execution-aware"
-METHODS = (GNN, "vrp", "haal", "reda")
 CONTROLLERS = ("qppo", "mappo", "ippo")
 
 
@@ -53,6 +52,8 @@ def _profiles(args, config):
     if args.study == "controller":
         for controller in CONTROLLERS:
             yield controller, GNN, None
+    elif args.study == "ablation":
+        yield "qppo", GNN, config["initialization_seeds"][0]
     elif args.study == "allocation":
         for method in config["methods"]:
             for seed in config["initialization_seeds"] if method == GNN else [None]:
@@ -112,6 +113,8 @@ def evaluate(args):
         "missions_per_seed": count,
         "profiles": {},
     }
+    study = "allocation" if args.study == "ablation" else args.study
+    weight = 0.0 if args.study == "ablation" else config["execution_cost_weight"]
     # The three allocator fits share a compiled rollout and differ only in their weights.
     last = None
     for controller, method, seed in profiles:
@@ -121,14 +124,14 @@ def evaluate(args):
             execution = load_execution(
                 controller=controller,
                 controller_checkpoint=args.actor,
-                pointing_hocbf=config[f"{args.study}_pointing_rows"] if args.study else None,
+                pointing_hocbf=config[f"{study}_pointing_rows"] if study else None,
             )
             policy = make_policy(
                 method,
                 env=execution.env,
                 model_config=settings,
                 geometry_scale=config["geometry_scale_m"],
-                coefficient=config["execution_cost_weight"],
+                coefficient=weight,
             )
             collect = make_matching_rollout(
                 execution,
@@ -141,6 +144,8 @@ def evaluate(args):
             last = controller, method
         if args.study == "controller":
             profile = controller
+        elif args.study == "ablation":
+            profile = "geometry-only"
         elif checkpoint and not args.checkpoint:
             profile = f"{method}_seed{seed}"
         else:
@@ -178,7 +183,8 @@ def evaluate(args):
             )
         report["profiles"][profile] = {
             **execution.provenance,
-            "method": method,
+            "method": "geometry-only" if args.study == "ablation" else method,
+            "execution_cost_weight": weight if method == GNN else None,
             "fit_seed": seed if checkpoint and not args.checkpoint else None,
             "checkpoint": checkpoint.name if checkpoint else None,
             "batches": batches,
@@ -264,6 +270,13 @@ def main():
         action="store_const",
         const="allocation",
         help="Evaluate the Table 2 cohort and all three learned fits",
+    )
+    study.add_argument(
+        "--paper-ablation",
+        dest="study",
+        action="store_const",
+        const="ablation",
+        help="Repeat the allocation study with the completion-time weight set to zero",
     )
     evaluation.add_argument("--seed", type=int)
     evaluation.add_argument("--num-envs", type=int)

@@ -58,9 +58,5 @@
     "update": 1000,
     "initialization_seed": 61140301,
     "sha256": "64b4874939113d6e550f0d8423d1ff6b6cf3bc8b1aa4962d3f9db79ef9eb8a2b"
-  },
-  "reda": {
-    "file": "reda.npz",
-    "sha256": "197ecf26832920ca5e4696adbf59a7230937e2368cd1146f0d3fbe92e3787483"
   }
 }

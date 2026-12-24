@@ -1,9 +1,9 @@
 {
   "methods": [
     "execution-aware",
-    "vrp",
-    "haal",
-    "reda"
+    "hungarian",
+    "compatibility",
+    "da"
   ],
   "primary_method": "execution-aware",
   "initialization_seeds": [
@@ -30,7 +30,7 @@
   "execution_cost_weight": 10.0,
   "bootstrap_seed": 61139911,
   "bootstrap_replicates": 10000,
-  "allocation_pointing_rows": true,
+  "allocation_pointing_rows": false,
   "controller_pointing_rows": false,
   "controller_reference": "checkpoints/allocation/controller_reference.msgpack"
 }

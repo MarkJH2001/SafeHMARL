@@ -1,9 +1,10 @@
-# Versions used for the paper experiments (Python 3.12).
-jax==0.10.1
-jaxlib==0.10.1
-flax==0.12.7
+# Task allocation and figure generation (Python 3.12).
+jax==0.12.0.1
+jaxlib==0.12.0.1
+flax==0.12.12
 optax==0.2.8
 numpy==2.4.6
+scipy==1.18.1
 qpax==0.1.3
 cbfpy==0.0.4
-matplotlib==3.10.9
+matplotlib==3.11.2

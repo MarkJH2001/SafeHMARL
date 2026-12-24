@@ -17,7 +17,7 @@ authors = [
   {name = "Qiang Shen"},
 ]
 dependencies = [
-  "jax>=0.10.1,<0.11",
+  "jax>=0.10.1,<0.13",
   "flax>=0.12.7,<0.13",
   "optax>=0.2.8,<0.3",
   "numpy>=2.0,<3",
@@ -26,8 +26,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-cuda = ["jax[cuda13]>=0.10.1,<0.11"]
-plots = ["matplotlib>=3.10,<3.11"]
+cuda = ["jax[cuda13]>=0.10.1,<0.13"]
+plots = ["matplotlib>=3.10,<3.12"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]

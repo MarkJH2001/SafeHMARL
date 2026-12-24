@@ -1,5 +1,6 @@
 """Check the reported comparisons and the output of a new evaluation."""
 
+import csv
 import hashlib
 import json
 
@@ -40,25 +41,38 @@ def test_paper_initial_states():
 def test_allocation():
     table, report = allocation(DATA)
     expected = {
-        "GNN": (174.17, 178.65, 9.78, 0.359),
-        "VRP": (174.13, 179.93, 10.34, 0.578),
-        "HAAL": (194.22, 193.63, 12.25, 0.746),
-        "REDA": (246.25, 277.34, 17.42, 1.031),
+        "GNN": (256, 174.19, 178.42, 9.79, 0.365),
+        "Hungarian": (255, 222.40, 223.87, 16.78, 1.270),
+        "Compatibility": (256, 198.44, 203.85, 12.32, 0.656),
+        "DA": (256, 192.98, 193.23, 12.21, 0.730),
     }
     assert [row["method"] for row in table] == list(expected)
+    assert not any(report["mesh_contact_states"].values())
     for row in table:
-        assert row["safe_success_pct"] == 100
         assert (
+            row["safe_completions"],
             round(row["restricted_time_s"], 2),
             round(row["total_path_m"], 2),
             round(row["nominal_effort"], 2),
             round(row["unfinished_switches"], 3),
         ) == expected[row["method"]]
-    vrp = report["gnn_savings_s"]["VRP"]
-    assert round(vrp["mean"][5], 1) == 7.9
-    low, high = vrp["ci95"]
-    assert low[5] > 0
-    np.testing.assert_allclose([low[7], high[7]], [-7.503605143229166, 7.643693033854165])
+        assert row["restricted_time_s"] == report["acceptance_s"][row["method"]][-1]
+    da = report["gnn_savings_s"]["DA"]
+    np.testing.assert_allclose(np.round(da["mean"][5:], 2), [8.07, 13.09, 18.78])
+    np.testing.assert_allclose(np.round(np.asarray(da["ci95"])[:, -1], 2), [11.50, 26.20])
+    ablation = report["geometry_only"]
+    assert round(ablation["restricted_time_s"], 2) == 194.04
+    assert round(ablation["unfinished_switches"], 3) == 0.738
+    assert round(ablation["gnn_savings_s"], 2) == 19.85
+    np.testing.assert_allclose(np.round(ablation["ci95_s"], 2), [12.67, 27.38])
+
+
+def test_target_unobserved_at_timeout():
+    with np.load(DATA / "allocation/evaluation.npz") as arrays:
+        (lane,) = np.flatnonzero(~arrays["hungarian__safe_success"][0])
+        assert lane == 192
+        assert arrays["hungarian__restricted_duration_s"][0, lane] == 600
+        assert (arrays["hungarian__first_visit_step"][0, lane] <= 2400).sum() == 7
 
 
 def test_representative_assignment():
@@ -67,15 +81,39 @@ def test_representative_assignment():
     batch = cohort["mission_seeds"].index(example["mission_seed"])
     lane = batch * cohort["missions_per_seed"] + example["mission"]
     fit = cohort["fit_seeds"].index(example["fit_seed"])
+    example_dir = DATA / "allocation/mission"
+    with (example_dir / "events.csv").open() as stream:
+        events = list(csv.DictReader(stream))
+    with (example_dir / "positions.csv").open() as stream:
+        positions = list(csv.DictReader(stream))
+    labels = ("GNN", "Hungarian", "Compatibility", "DA")
+    durations = (110.0, 308.75, 336.5, 179.5)
     with np.load(DATA / "allocation/evaluation.npz") as arrays:
         gnn = arrays["execution_aware__first_visit_step"][fit, lane]
-        haal = arrays["haal__first_visit_step"][0, lane]
-        np.testing.assert_array_equal(np.sort(gnn)[:5], np.sort(haal)[:5])
-        assert abs(gnn[7] - gnn[13]) <= 4
+        da = arrays["da__first_visit_step"][0, lane]
+        np.testing.assert_array_equal(np.sort(gnn)[:5], np.sort(da)[:5])
+        assert np.sort(gnn)[4] * 0.25 == 59.75
+        assert gnn[7] * 0.25 == 110 and gnn[13] * 0.25 == 109.50
         assert arrays["execution_aware__unfinished_switches"][fit, lane] == 0
-        assert arrays["execution_aware__duration_s"][fit, lane] == 110
-        assert arrays["haal__duration_s"][0, lane] == 179.5
-        assert arrays["vrp__duration_s"][0, lane] == 218.5
+        for method, label, finish in zip(METHODS, labels, durations, strict=True):
+            name = method.replace("-", "_")
+            row = fit if label == "GNN" else 0
+            assert arrays[f"{name}__duration_s"][row, lane] == finish
+            observed = [e for e in events if e["method"] == label]
+            assert len(observed) == 8
+            for event in observed:
+                target, agent = int(event["j"]) - 1, int(event["observer"]) - 1
+                assert arrays[f"{name}__first_visit_step"][row, lane, target] * 0.25 == float(
+                    event["time_s"]
+                )
+                assert arrays[f"{name}__first_visit_accepting_agents"][row, lane, target, agent]
+            for agent in ("1", "2", "3"):
+                times = [
+                    float(r["time_s"])
+                    for r in positions
+                    if r["method"] == label and r["inspector"] == agent
+                ]
+                np.testing.assert_array_equal(times, np.arange(0, finish + 0.25, 0.25))
 
 
 def test_controller():
@@ -212,7 +250,7 @@ def test_evaluation_inputs():
         assert np.all(initial["active_targets"].sum(axis=1) == 8)
     weights = root / "checkpoints/allocation"
     index = json.loads((weights / "index.json").read_text())
-    for item in [*index["checkpoints"], index["reda"], index["controller_reference"]]:
+    for item in [*index["checkpoints"], index["controller_reference"]]:
         assert hashlib.sha256((weights / item["file"]).read_bytes()).hexdigest() == item["sha256"]
     assert root / config["controller_reference"] == weights / index["controller_reference"]["file"]
     fits = index["checkpoints"]
@@ -224,7 +262,12 @@ def test_paper_methods_and_weights():
     root = resource_root()
     config = json.loads((root / "configs/evaluation.json").read_text())
     training = json.loads((root / "configs/training.json").read_text())
-    assert tuple(config["methods"]) == METHODS == ("execution-aware", "vrp", "haal", "reda")
+    assert (
+        tuple(config["methods"])
+        == METHODS
+        == ("execution-aware", "hungarian", "compatibility", "da")
+    )
+    assert not config["allocation_pointing_rows"] and not config["controller_pointing_rows"]
     assert CONTROLLERS == ("qppo", "mappo", "ippo")
     with np.load(DATA / "allocation/evaluation.npz") as archive:
         methods = {name.split("__")[0] for name in archive.files}
@@ -236,7 +279,7 @@ def test_paper_methods_and_weights():
     assert {fit["method"] for fit in fits} == {config["primary_method"]}
     assert all(fit["model_config"] == training["model"] for fit in fits)
     assert all(fit["update"] == training["selected_update"] for fit in fits)
-    expected = {row["file"] for row in [*fits, index["reda"], index["controller_reference"]]}
+    expected = {row["file"] for row in [*fits, index["controller_reference"]]}
     assert {p.name for p in alloc.iterdir() if not p.name.startswith(".")} == expected | {
         "index.json"
     }
